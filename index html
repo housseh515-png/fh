@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tournoi PUBG Mobile — Inscription Duo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Rajdhani:wght@400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050a14; --khaki:#1f3a5c; --khaki-light:#3d6d9e;
+    --yellow:#3aa0ff; --text:#e7edf5; --muted:#6f8bab; --line:rgba(210,225,245,0.09); --danger:#e0453a;
+    --whatsapp:#25d366;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html, body{ height:100%; background:var(--bg); }
+  body{
+    color:var(--text); font-family:'Rajdhani', sans-serif;
+    min-height:100svh; padding:24px; position:relative; overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+  /* ---------- fond bleu anime ---------- */
+  #bgAnim{
+    position:fixed; inset:-10%; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(58,160,255,0.35), transparent 55%),
+      radial-gradient(circle at 80% 70%, rgba(13,80,160,0.40), transparent 55%),
+      radial-gradient(circle at 50% 100%, rgba(5,20,45,0.9), transparent 70%),
+      var(--bg);
+    background-size:180% 180%, 180% 180%, 140% 140%, auto;
+    animation:bgFloat 16s ease-in-out infinite alternate;
+  }
+  @keyframes bgFloat{
+    0%{ background-position:0% 20%, 100% 80%, 50% 100%; }
+    50%{ background-position:30% 50%, 70% 40%, 50% 90%; }
+    100%{ background-position:10% 80%, 90% 10%, 50% 100%; }
+  }
+
+  /* ---------- fond 3D ---------- */
+  #bg3d{ position:fixed; inset:0; z-index:0; display:block; background:transparent; }
+  .zone-map-fallback{
+    position:fixed; inset:0; z-index:0; display:none; align-items:center; justify-content:center; opacity:0.45; pointer-events:none;
+    background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px; animation:gridDrift 60s linear infinite;
+  }
+  .zone-map-fallback.show{ display:flex; }
+  .zone-map-fallback svg{ width:min(110vw, 820px); height:min(110vw, 820px); }
+  .circle{ fill:none; }
+  .c-outer{ stroke:var(--khaki-light); stroke-width:1; stroke-dasharray:4 6; animation:spin 90s linear infinite; transform-origin:center; }
+  .c-blue{ stroke:var(--yellow); stroke-width:1.5; opacity:0.6; filter:drop-shadow(0 0 6px rgba(58,160,255,0.4)); animation:shrink 8s ease-in-out infinite; transform-origin:center; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes shrink{ 0%{ r:260; } 45%{ r:170; } 55%{ r:170; } 100%{ r:260; } }
+  @keyframes gridDrift{ 0%{ background-position:0 0,0 0; } 100%{ background-position:420px 420px,420px 420px; } }
+
+  /* ---------- deep glow bleu sur les textes de titre ---------- */
+  .eyebrow, h1, h2{
+    display:inline-block;
+    animation-name: textGlowPulse;
+    animation-duration: 2.2s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  @keyframes textGlowPulse{
+    0%, 100%{
+      text-shadow:
+        0 0 4px rgba(58,160,255,0.4),
+        0 0 10px rgba(58,160,255,0.25),
+        0 0 20px rgba(58,160,255,0.12);
+      transform:scale(1);
+    }
+    50%{
+      text-shadow:
+        0 0 18px rgba(58,160,255,1),
+        0 0 40px rgba(58,160,255,0.85),
+        0 0 80px rgba(58,160,255,0.55),
+        0 0 130px rgba(58,160,255,0.3);
+      transform:scale(1.015);
+    }
+  }
+
+  /* ---------- shared card ---------- */
+  .center-wrap{ min-height:calc(100svh - 48px); display:flex; align-items:center; justify-content:center; perspective:1200px; }
+  .card{
+    position:relative; z-index:2; width:100%; max-width:420px;
+    background:rgba(14,26,44,0.82); backdrop-filter:blur(6px); border:1px solid var(--line); padding:40px 34px;
+    clip-path:polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+    opacity:0; transform:rotateX(-8deg) translateY(30px) translateZ(-40px); animation:cardIn .8s cubic-bezier(.2,.8,.2,1) forwards .1s;
+    box-shadow:0 30px 60px rgba(0,0,0,0.55);
+    transform-style:preserve-3d; will-change:transform;
+    transition:box-shadow .3s ease;
+  }
+  .card::before{
+    content:''; position:absolute; inset:-30px; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle at 50% 50%, rgba(58,160,255,0.28), transparent 70%);
+    animation:cardGlow 4s ease-in-out infinite;
+  }
+  @keyframes cardGlow{ 0%,100%{ opacity:0.5; transform:scale(0.94); } 50%{ opacity:1; transform:scale(1.06); } }
+  @keyframes cardIn{ to{ opacity:1; transform:rotateX(0deg) translateY(0) translateZ(0); } }
+
+  .eyebrow{ font-family:'Chakra Petch', monospace; font-size:11px; letter-spacing:0.3em; color:var(--yellow); text-transform:uppercase; margin-bottom:8px; display:flex; align-items:center; gap:8px; }
+  .eyebrow::before{ content:''; width:8px; height:8px; border:2px solid var(--yellow); border-radius:50%; box-shadow:0 0 6px var(--yellow); animation:blip 1.6s ease-in-out infinite; }
+  @keyframes blip{ 0%,100%{ opacity:1; } 50%{ opacity:0.25; } }
+  h1{ font-family:'Teko', sans-serif; font-weight:600; font-size:36px; letter-spacing:0.02em; text-transform:uppercase; margin-bottom:6px; line-height:1; }
+  .sub{ color:var(--muted); font-size:15px; margin-bottom:28px; }
+
+  .field{ display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+  .field label{ font-family:'Chakra Petch', monospace; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--muted); }
+  .field input{
+    background:rgba(255,255,255,0.03); border:1px solid var(--khaki); color:var(--text);
+    font-family:'Rajdhani', sans-serif; font-size:17px; padding:13px 14px; outline:none; width:100%;
+    transition:border-color .2s, box-shadow .2s, background .2s, transform .2s;
+  }
+  .field input::placeholder{ color:#4a6a8f; }
+  .field input:focus{ border-color:var(--yellow); box-shadow:0 0 0 3px rgba(58,160,255,0.12); background:rgba(58,160,255,0.03); transform:translateZ(6px); }
+  .field input.shake{ animation:shake .4s ease; border-color:var(--danger); }
+  @keyframes shake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-8px); } 40%{ transform:translateX(8px); } 60%{ transform:translateX(-6px); } 80%{ transform:translateX(6px); } }
+
+  .btn{
+    width:100%; margin-top:4px; font-family:'Chakra Petch', monospace; font-size:14px; letter-spacing:0.1em;
+    text-transform:uppercase; background:var(--whatsapp); color:#04150d; border:none; padding:15px; cursor:pointer;
+    clip-path:polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    font-weight:600; transition:transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn:hover{ transform:translateY(-3px) translateZ(10px) rotateX(4deg); box-shadow:0 14px 30px rgba(37,211,102,0.4); }
+  .btn:active{ transform:translateY(0) translateZ(0) rotateX(0); }
+  .btn:disabled{ opacity:0.5; cursor:not-allowed; box-shadow:none; transform:none; }
+  .btn svg{ width:18px; height:18px; fill:#04150d; flex-shrink:0; }
+  .error-msg{ color:var(--danger); font-family:'Chakra Petch', monospace; font-size:12px; letter-spacing:0.05em; margin-top:14px; text-align:center; min-height:16px; opacity:0; transition:opacity .2s; }
+  .error-msg.show{ opacity:1; }
+  .hint{ color:var(--muted); font-size:12px; text-align:center; margin-top:16px; font-family:'Chakra Petch', monospace; letter-spacing:0.03em; }
+</style>
+</head>
+<body>
+
+<div id="bgAnim"></div>
+<canvas id="bg3d"></canvas>
+<div class="zone-map-fallback" id="fallbackMap">
+  <svg viewBox="0 0 400 400">
+    <circle class="circle c-outer" cx="200" cy="200" r="190"/>
+    <circle class="circle c-outer" cx="200" cy="200" r="140" stroke-dasharray="2 8"/>
+    <circle class="circle c-blue" cx="200" cy="200" r="260"/>
+  </svg>
+</div>
+
+<div class="center-wrap">
+  <div class="card" id="formCard">
+    <div class="eyebrow">Tournoi PUBG Mobile</div>
+    <h1>Inscription Duo</h1>
+    <p class="sub">Entre ton nom et celui de ton partenaire, ça t'ouvre WhatsApp avec ton inscription déjà prête à envoyer.</p>
+
+    <form id="regForm" novalidate>
+      <div class="field">
+        <label for="myName">Ton nom</label>
+        <input type="text" id="myName" name="myName" placeholder="Ton pseudo" maxlength="30" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="partnerName">Nom de ton partenaire</label>
+        <input type="text" id="partnerName" name="partnerName" placeholder="Pseudo de ton coéquipier" maxlength="30" required autocomplete="off">
+      </div>
+      <button type="submit" class="btn" id="submitBtn">
+        <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.26-8.24 2.2 0 4.27.86 5.83 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.55-3.7 8.23-8.24 8.23zm4.52-6.17c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.24-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.08 0 1.23.89 2.42 1.02 2.58.12.17 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.23-.17-.48-.29z"/></svg>
+        Envoyer via WhatsApp
+      </button>
+      <div class="error-msg" id="regErrorMsg">Remplis les deux noms avant d'envoyer.</div>
+      <div class="hint">Ça ouvre WhatsApp avec le message déjà rempli — il ne te restera qu'à l'envoyer.</div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     CONFIG
+  ========================================================= */
+  const WHATSAPP_NUMBER = '252629464789'; // format international, sans + ni 00
+  const TOURNAMENT_LABEL = 'Tournoi PUBG Mobile';
+
+  /* =========================================================
+     FOND 3D
+  ========================================================= */
+  function initFallback(){
+    document.getElementById('bg3d').style.display = 'none';
+    document.getElementById('fallbackMap').classList.add('show');
+  }
+
+  function init3DBackground(){
+    if(typeof THREE === 'undefined'){ initFallback(); return; }
+    try{
+      const canvas = document.getElementById('bg3d');
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0, 9);
+
+      const geo = new THREE.IcosahedronGeometry(3.2, 1);
+      const wireGeo = new THREE.WireframeGeometry(geo);
+      const mat = new THREE.LineBasicMaterial({ color:0x3aa0ff, transparent:true, opacity:0.35 });
+      const shape = new THREE.LineSegments(wireGeo, mat);
+      scene.add(shape);
+
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = 300;
+      const positions = new Float32Array(starCount * 3);
+      for(let i=0; i<starCount; i++){
+        positions[i*3] = (Math.random()-0.5) * 40;
+        positions[i*3+1] = (Math.random()-0.5) * 40;
+        positions[i*3+2] = (Math.random()-0.5) * 40 - 5;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const starMat = new THREE.PointsMaterial({ color:0x9fc6ff, size:0.045, transparent:true, opacity:0.6 });
+      const stars = new THREE.Points(starGeo, starMat);
+      scene.add(stars);
+
+      const ringGeo = new THREE.RingGeometry(7.6, 7.63, 128);
+      const ringMat = new THREE.MeshBasicMaterial({ color:0x3aa0ff, transparent:true, opacity:0.15, side:THREE.DoubleSide });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI/2.3;
+      scene.add(ring);
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5);
+        mouseY = (e.clientY / window.innerHeight - 0.5);
+      });
+
+      function onResize(){
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      window.addEventListener('resize', onResize);
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function animate(){
+        requestAnimationFrame(animate);
+        if(!prefersReducedMotion){
+          shape.rotation.y += 0.0016;
+          shape.rotation.x += 0.0006;
+          ring.rotation.z += 0.0008;
+          stars.rotation.y += 0.0002;
+        }
+        camera.position.x += (mouseX*1.4 - camera.position.x) * 0.03;
+        camera.position.y += (-mouseY*1.4 - camera.position.y) * 0.03;
+        camera.lookAt(0,0,0);
+        renderer.render(scene, camera);
+      }
+      animate();
+    }catch(err){
+      console.error('Erreur init 3D', err);
+      initFallback();
+    }
+  }
+
+  if(typeof THREE !== 'undefined'){
+    init3DBackground();
+  } else {
+    window.addEventListener('load', init3DBackground);
+  }
+
+  /* =========================================================
+     TILT 3D DE LA CARTE
+  ========================================================= */
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('animationend', function onEnd(e){
+      if(e.animationName === 'cardIn'){
+        card.style.opacity = '1';
+        card.style.transform = 'rotateX(0deg) translateY(0) translateZ(0)';
+        card.style.animation = 'none';
+        card.removeEventListener('animationend', onEnd);
+      }
+    });
+  });
+
+  if(canHover && !prefersReducedMotion){
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `rotateX(${(-y*8).toFixed(2)}deg) rotateY(${(x*8).toFixed(2)}deg) translateZ(10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0)';
+      });
+    });
+  }
+
+  /* =========================================================
+     FORMULAIRE -> WHATSAPP
+  ========================================================= */
+  function buildWhatsAppUrl(myName, partnerName){
+    const lines = [
+      '🎮 *Inscription ' + TOURNAMENT_LABEL + '*',
+      '',
+      '👤 Joueur 1 : ' + myName,
+      '👤 Joueur 2 : ' + partnerName,
+      '',
+      '✅ Duo prêt à jouer !'
+    ];
+    const text = encodeURIComponent(lines.join('\n'));
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + text;
+  }
+
+  document.getElementById('regForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const submitBtn = document.getElementById('submitBtn');
+    const myNameInput = document.getElementById('myName');
+    const partnerNameInput = document.getElementById('partnerName');
+    const regErrorMsg = document.getElementById('regErrorMsg');
+
+    const myName = myNameInput.value.trim();
+    const partnerName = partnerNameInput.value.trim();
+
+    regErrorMsg.classList.remove('show');
+    myNameInput.classList.remove('shake');
+    partnerNameInput.classList.remove('shake');
+
+    if(!myName || !partnerName){
+      if(!myName) myNameInput.classList.add('shake');
+      if(!partnerName) partnerNameInput.classList.add('shake');
+      regErrorMsg.textContent = "Remplis les deux noms avant d'envoyer.";
+      regErrorMsg.classList.add('show');
+      setTimeout(() => { myNameInput.classList.remove('shake'); partnerNameInput.classList.remove('shake'); }, 400);
+      return;
+    }
+
+    submitBtn.disabled = true;
+    const url = buildWhatsAppUrl(myName, partnerName);
+    const opened = window.open(url, '_blank');
+    if(opened){
+      try{ opened.opener = null; }catch(err){ /* ignore si la propriété est protégée */ }
+    } else {
+      // Popup bloquée par le navigateur : on retente en navigation directe
+      window.location.href = url;
+    }
+    setTimeout(() => { submitBtn.disabled = false; }, 800);
+  });
+
+})();
+</script>
+
+</body>
+</html>
